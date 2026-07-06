@@ -1,0 +1,244 @@
+user:
+  simTime: 10*t1year ### Simulation time   
+  Lx: 400*m1km ### Domain size in x 
+  Ly: 300*m1km ### Domain size in y   
+  Ln: 20*m1km ### Width of northern boundary region
+  H: 2500 ### Domain size in z 
+  useSeaIce: false
+
+mitgcm:
+  ### momentum scheme
+  parm01:
+    vectorInvariantMomentum:
+      value: true
+      type: PARM_BOOL
+    implicSurfPress:
+      value: 0.6
+      type: PARM_REAL
+    implicDiv2DFlow:
+      value: 0.6
+      type: PARM_REAL
+    ### viscosity  
+    viscAr:
+      value: 1e-4
+      type: PARM_REAL
+    viscA4:
+      value: 0
+      type: PARM_REAL
+    viscAh:
+      value: 0
+      type: PARM_REAL
+    viscA4Grid:
+      value: 0
+      type: PARM_REAL
+      disable: true
+    viscAhGrid:
+      value: 0
+      type: PARM_REAL
+    viscA4GridMax:
+      value: 0.5
+      type: PARM_REAL
+    viscAhGridMax:
+      value: 1
+      type: PARM_REAL
+    useAreaViscLength:
+      value: false
+      type: PARM_BOOL
+    useFullLeith:
+      value: true
+      type: PARM_BOOL
+    viscC4smag:
+      value: 4
+      type: PARM_REAL
+    viscC4leith:
+      value: 0
+      type: PARM_REAL
+    viscC4leithD:
+      value: 0
+      type: PARM_REAL
+    viscC2leith:
+      value: 0
+      type: PARM_REAL
+    viscC2leithD:
+      value: 0
+      type: PARM_REAL
+    ### diffusivity
+    tempAdvScheme:
+      value: 33
+      type: PARM_INT
+    saltAdvScheme:
+      value: 33
+      type: PARM_INT
+    diffKrT:
+      value: 1e-5
+      type: PARM_REAL
+    diffKhT:
+      value: 0
+      type: PARM_REAL
+    diffKrS:
+      value: 1e-5
+      type: PARM_REAL
+    diffKhS:
+      value: 0
+      type: PARM_REAL
+    tempStepping:
+      value: true
+      type: PARM_BOOL
+    saltStepping:
+      value: true
+      type: PARM_BOOL
+    staggerTimeStep:
+      value: true
+      type: PARM_BOOL
+    ### equation of state
+    eosType:
+      value: 'MDJWF'
+      type: PARM_STR
+    ### boundary conditions
+    no_slip_sides:
+      value: false
+      type: PARM_BOOL
+    no_slip_bottom:
+      value: false
+      type: PARM_BOOL
+    bottomDragLinear:
+      value: 0
+      type: PARM_REAL
+    bottomDragQuadratic:
+      value: 2e-3
+      type: PARM_REAL
+    ### physical parameters
+    f0:
+      value: -1.3e-4
+      type: PARM_REAL
+    beta:
+      value: 1e-11;
+      type: PARM_REAL
+      eval: true
+    gravity:
+      value: 9.81
+      type: PARM_REAL
+    ### full Coriolis force parameters
+    quasiHydrostatic:
+      value: false
+      type: PARM_BOOL
+    fPrime:
+      value: 0
+      type: PARM_REAL
+    rhoConst:
+      value: 1027.0
+      type: PARM_REAL
+    ### implicit diffusion and convective adjustment  
+    ivdc_kappa:
+      value: 0
+      type: PARM_REAL
+    implicitDiffusion:
+      value: true
+      type: PARM_BOOL
+    implicitViscosity:
+      value: true
+      type: PARM_BOOL
+    ### exact volume conservation
+    exactConserv:
+      value: true
+      type: PARM_BOOL
+    ### C-V scheme for Coriolis term
+    useCDscheme:
+      value: false
+      type: PARM_BOOL
+    ### partial cells for smooth topography  
+    hFacMin:
+      value: 0.1
+      type: PARM_REAL
+    ### file IO stuff
+    readBinaryPrec:
+      value: 64
+      type: PARM_INT
+    useSingleCpuIO:
+      value: true
+      type: PARM_BOOL
+    debugLevel:
+      value: 1
+      type: PARM_INT
+    ### Wet-point method at boundaries - may improve boundary stability
+    useJamartWetPoints:
+      value: true
+      type: PARM_BOOL
+    useJamartMomAdv:
+      value: true
+      type: PARM_BOOL
+    rhoConst:
+      value: 1000
+      type: PARM_REAL
+    useRealFreshWaterFlux:
+      value: false
+      type: PARM_BOOL
+  parm02:
+    useSRCGSolver:
+      value: true
+      type: PARM_BOOL
+    cg2dMaxIters:
+      value: 1000
+      type: PARM_INT  
+    cg2dTargetResidual:
+      value: 1e-12
+      type: PARM_REAL
+      eval: true
+  parm03:
+    alph_AB:
+      value: 1/2
+      type: PARM_REAL
+      eval: true
+    beta_AB:
+      value: 5/12
+      type: PARM_REAL
+      eval: true
+    nIter0:
+      value: 0
+      type: PARM_INT
+    abEps:
+      value: 0.1
+      type: PARM_REAL
+    chkptFreq:
+      value: t1year
+      type: PARM_REAL
+      eval: true
+    pChkptFreq:
+      value: t1year/3
+      type: PARM_REAL
+      eval: true
+    taveFreq:
+      value: 0
+      type: PARM_REAL
+    dumpFreq:
+      value: 0
+      type: PARM_REAL
+    monitorFreq:
+      value: (t1year/12.0)*6
+      type: PARM_REAL
+      eval: true
+    dumpInitAndLast:
+      value: true
+      type: PARM_BOOL
+    pickupStrictlyMatch:
+      value: false
+      type: PARM_BOOL
+    endTime:
+      value: 0 #nIter0*deltaT+simTimeAct
+      type: PARM_INT
+    deltaT:
+      value: 0 #deltaT
+      type: PARM_REAL 
+  parm04:
+    endTime:
+      value: 0 #nIter0*deltaT+simTimeAct
+      type: PARM_INT
+  parm05:
+    endTime:
+      value: 0 #nIter0*deltaT+simTimeAct
+      type: PARM_INT
+
+
+  
+
+ 
