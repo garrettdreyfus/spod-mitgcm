@@ -1,0 +1,32 @@
+* input [8/12]
+** DONE data.kpp
+** DONE eedata
+** DONE data.obcs
+** DONE data.cal
+** DONE data.pkg
+** DONE data.diagnostics
+** DONE data.rbcs
+** DONE data.exf
+** INPROGRESS data.shelfice
+** TODO bathymetry
+** TODO initial hydrog
+** TODO deltaT
+* code [12/12]
+** DONE CPP_EEOPTIONS.h
+** DONE DIAG_OPTIONS.h
+** DONE EXF_OPTIONS.h
+** DONE KPP_OPTIONS.h
+** DONE OBCS_OPTIONS.h
+** DONE RBCS_OPTIONS.h
+** DONE CPP_OPTIONS.h
+** DONE DIAGNOSTICS_SIZE.h
+** DONE GAD_OPTIONS.h
+** DONE LAYERS_OPTIONS.h
+** DONE packages.conf
+** DONE SIZE.h
+* file writing [1/5]
+** TODO upload to cluster
+** TODO download from cluster
+** TODO run_mitgcm
+** TODO remote_run
+** DONE build.sh

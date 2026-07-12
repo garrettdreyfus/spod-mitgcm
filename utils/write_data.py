@@ -37,8 +37,8 @@ def write_data(dirname,data):
         fcontent += f" &PARM0{i+1}\r\n"
 
         ### Write each parameter out to the 'data' file
-        for paramName in data['mitgcm'][k].keys():      
-            fcontent += format_param(paramName,data['mitgcm'][k][paramName],)
+        for paramName in data['mitgcm']['core'][k].keys():      
+            fcontent += format_param(paramName,data['mitgcm']['core'][k][paramName],)
 
         ### Write section footer
         fcontent += '&\r\n'

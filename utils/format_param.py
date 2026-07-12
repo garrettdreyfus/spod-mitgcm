@@ -1,8 +1,19 @@
 import utils.constants as constants
 import ipdb
 
-def format_list(list,format):
-   return 0  
+def format_list(l,format):
+   if format == '01d':
+      l = [ int(x) for x in l]
+   formatted = [f"{x:{format}}" for x in l]
+   out = []
+   for i in range(len(l)):
+      out.append(formatted[i])
+      if i != len(l)-1:
+         out.append(', ')
+      if i%10==9:
+         out.append('\r\n    ')
+   return "".join(out)  
+
 def format_param(paramName,param):
   ### Load parameter properties
   paramVal = param['value']
@@ -22,12 +33,12 @@ def format_param(paramName,param):
       else:
           paramStr = ".FALSE.";
   elif paramType == constants.types['PARM_INTS']:
-    paramStr = list2str(paramVal,'%d');
+     paramStr = format_list(paramVal,'01d');
   elif paramType == constants.types['PARM_REALS']:
-    paramStr = list2str(paramVal,".8e");
+     paramStr = format_list(paramVal,".8e");
   else:
     print(f"{paramName} INCORRECT TYPE")
     print(paramVal)
     print(paramType)
     exit()
-  return f" {paramName}={paramStr}\r\n"
+  return f" {paramName}={paramStr},\r\n"
