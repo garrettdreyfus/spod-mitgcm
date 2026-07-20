@@ -1,4 +1,4 @@
-import utils.constants as constants
+from . import constants as constants
 import ipdb
 
 def format_list(l,format):

@@ -1,6 +1,7 @@
-from utils.format_param import format_param
+from .format_param import format_param
 import ipdb
 import subprocess
+import os
 ###
 ### write_data
 ###
@@ -9,7 +10,8 @@ import subprocess
 ### numbers, and 'listterm' specifies the termination character for fortran
 ### NAMELISTS.
 ###
-def write_data(dirname,data):
+def write_data(data):
+    dirname = data['system']['out_path']
     fcontent = ""
     ### Open the 'data' file
 
@@ -50,7 +52,8 @@ def write_data(dirname,data):
     with open(dirname+"/input/data", "w") as f:
         f.write(fcontent)
 
-def write_eedata(dirname,data):
+def write_eedata(data):
+    dirname = data['system']['out_path']
     fcontent = "\r\n".join(["# nTx - No. threads per process in X",
      "# nTy - No. threads per process in Y",
      "&EEPARMS",
@@ -60,7 +63,8 @@ def write_eedata(dirname,data):
     with open(dirname+"/input/eedata", "w") as f:
         f.write(fcontent)
 
-def write_pkg(dirname,data):
+def write_pkg(data):
+    dirname = data['system']['out_path']
     ### Write out file title text
     fcontent = '\r\n'.join([
         '# =======================',
@@ -82,29 +86,8 @@ def write_pkg(dirname,data):
     with open(dirname+"/input/data.pkg", "w") as f:
         f.write(fcontent)
 
-def write_pkg(dirname,data):
-    ### Write out file title text
-    fcontent = '\r\n'.join([
-        '# =======================',
-    '# | Package parameters |',
-    '# =======================',
-    ''])
-
-
-    ### Parameter section titles
-    fcontent+= '# Active packages\r\n'
-    fcontent+= ' &PACKAGES\r\n'   
-
-    for paramName in data['mitgcm']['pkg'].keys():      
-        fcontent += format_param(paramName,data['mitgcm']['pkg'][paramName])
-
-    ### Write section footer
-    fcontent+=' &\r\n'
-    print(dirname+"/input/data.pkg")
-    with open(dirname+"/input/data.pkg", "w") as f:
-        f.write(fcontent)
-
-def write_kpp(dirname,data):
+def write_kpp(data):
+    dirname = data['system']['out_path']
     ### Write out file title text
     fcontent = '\r\n'.join([
         '# =======================',
@@ -124,7 +107,8 @@ def write_kpp(dirname,data):
     with open(dirname+"/input/data.kpp", "w") as f:
         f.write(fcontent)
 
-def write_cal(dirname,data):
+def write_cal(data):
+    dirname = data['system']['out_path']
     ### Write out file title text
     fcontent = '\r\n'.join([
         '# =======================',
@@ -144,7 +128,8 @@ def write_cal(dirname,data):
     with open(dirname+"/input/data.cal", "w") as f:
         f.write(fcontent)
 
-def write_shelfice(dirname,data):
+def write_shelfice(data):
+    dirname = data['system']['out_path']
     ### Write out file title text
     fcontent = '\r\n'.join([
         '# =======================',
@@ -164,7 +149,8 @@ def write_shelfice(dirname,data):
     with open(dirname+"/input/data.shelfice", "w") as f:
         f.write(fcontent)
 
-def write_exf(dirname,data):
+def write_exf(data):
+    dirname = data['system']['out_path']
     fcontent = ""
     ### Open the 'data' file
 
@@ -197,7 +183,8 @@ def write_exf(dirname,data):
     with open(dirname+"/input/data.exf", "w") as f:
         f.write(fcontent)
 
-def write_rbcs(dirname,data):
+def write_rbcs(data):
+    dirname = data['system']['out_path']
     fcontent = ""
     ### Open the 'data' file
 
@@ -229,7 +216,8 @@ def write_rbcs(dirname,data):
     with open(dirname+"/input/data.rbcs", "w") as f:
         f.write(fcontent)
 
-def write_diags(dirname,data):
+def write_diags(data):
+    dirname = data['system']['out_path']
     fcontent = ""
     ### Open the 'data' file
 
@@ -268,7 +256,8 @@ def write_diags(dirname,data):
     with open(dirname+"/input/data.diagnostics", "w") as f:
         f.write(fcontent)
 
-def write_obcs(dirname,data):
+def write_obcs(data):
+    dirname = data['system']['out_path']
     fcontent = ""
     ### Open the 'data' file
 
@@ -301,10 +290,15 @@ def write_obcs(dirname,data):
     with open(dirname+"/input/data.obcs", "w") as f:
         f.write(fcontent)
 
-def copy_defaults(output_dir):
-  subprocess.run(["cp", "-R", "DEFAULTS/code",f"{output_dir}/code"])
+def copy_defaults(params):
+  out_path = params['system']['out_path']
+  package_dir = os.path.dirname(os.path.abspath(__file__))
+  subprocess.run(["cp", "-R", f"{package_dir}/../DEFAULTS/code",f"{out_path}/code"])
+  resultslist = './DEFAULTS/results/'
+  subprocess.run(['cp', '-R',f"{package_dir}/../DEFAULTS/results/", f'{out_path}/results'])
 
-def write_sizeh(output_dir,params):
+def write_sizeh(params):
+  output_dir = params['system']['out_path']
   fcontent = f"""CBOP  
   C    !ROUTINE: SIZE.h  
   C    !INTERFACE:  
@@ -371,3 +365,77 @@ def write_sizeh(output_dir,params):
     f.write(fcontent)
 
 
+
+def write_run(params):
+  out_path = params['system']['out_path']
+  fcontent = """
+  ln -s ../input/* ./ 
+  ln -s ../build/mitgcmuv 
+  qsub run_mitgcm > output.txt
+  """
+
+  ### Close the file when we're finished
+  with open(out_path+"/results/run.sh", "w") as f:
+      f.write(fcontent)
+
+
+
+###%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+###%% CREATE SHELL FILE FOR COMPILING AND RUNNING MITGCM %%%%%
+###%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+### A file to build and run MITgcm, for user convenience if they're
+### confident that everything is set up correctly
+
+def write_build_and_run(params):
+### Commands to link input and build folders to results folder
+  out_path = params['system']['out_path']
+  fcontent = """
+  cd ./{out_path}/build/
+  sh build.sh
+  cd ../{out_path}/results
+  sh run.sh
+  """
+  with open(out_path+"/build_and_run.sh", "w") as f:
+      f.write(fcontent)
+
+
+###%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+###%% CREATE SHELL FILES FOR UPLOADING AND DOWNLOADING %%%%%
+###%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+def upload_to_cluster(params):
+  ### Upload command
+  system = params['system']
+  fcontent = f"rsync -av --update '../',{system['exp_name']} {system['username']}@{system['clustername']}:{system['clusterdir']}"
+  with open(params['system']['out_path']+"/upload_to_cluster.sh", "w") as f:
+      f.write(fcontent)
+
+
+### Download command
+def download_from_cluster(params):
+  system = params['system']
+  serverpath = system['clusterdir'] + system['exp_name']
+  fcontent = f"rsync -av --update {system['username']}@{system['clustername']}:{serverpath}/* ./results/"
+  with open(params['system']['out_path']+"/download_from_cluster.sh", "w") as f:
+      f.write(fcontent)
+
+def build_file(params):
+  ### Build commands - depend on whether MPI is used
+  output_dir = params['system']['out_path']
+  if params['system']['use_mpi']:
+    mpistr = '-mpi '
+  else: 
+    mpistr = ''
+
+  fcontent =  f"""   
+  rm my_opt_file
+  ln -s {params['system']['toolsdir']}build_options/{params['system']['opt_file']} my_opt_file
+  {params['system']['toolsdir']}genmake2 mpistr -mods=../code -of=my_opt_file -rootdir={params['system']['mitgcmdir']}
+  make depend
+  make --always-make -j 2
+  """
+
+  with open(output_dir+"/build/build.sh", "w") as f:
+    f.write(fcontent)

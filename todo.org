@@ -1,4 +1,4 @@
-* input [8/12]
+* input [15/17]
 ** DONE data.kpp
 ** DONE eedata
 ** DONE data.obcs
@@ -7,10 +7,15 @@
 ** DONE data.diagnostics
 ** DONE data.rbcs
 ** DONE data.exf
-** INPROGRESS data.shelfice
-** TODO bathymetry
-** TODO initial hydrog
+** DONE data.shelfice
+** DONE bathymetry
+** DONE initial hydrog
+** DONE shelfice load
+** DONE reentrent boundaries
+** DONE re entrance ramp
+** DONE northern boundary file
 ** TODO deltaT
+** WAITING netcdf
 * code [12/12]
 ** DONE CPP_EEOPTIONS.h
 ** DONE DIAG_OPTIONS.h
@@ -24,9 +29,9 @@
 ** DONE LAYERS_OPTIONS.h
 ** DONE packages.conf
 ** DONE SIZE.h
-* file writing [1/5]
-** TODO upload to cluster
-** TODO download from cluster
-** TODO run_mitgcm
-** TODO remote_run
+* file writing [5/5]
+** DONE upload to cluster
+** DONE download from cluster
+** DONE run_mitgcm
+** DONE remote_run
 ** DONE build.sh
