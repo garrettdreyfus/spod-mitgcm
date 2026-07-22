@@ -1,4 +1,4 @@
-* input [15/17]
+* input [17/17]
 ** DONE data.kpp
 ** DONE eedata
 ** DONE data.obcs
@@ -14,9 +14,9 @@
 ** DONE reentrent boundaries
 ** DONE re entrance ramp
 ** DONE northern boundary file
-** TODO deltaT
-** WAITING netcdf
-* code [12/12]
+** DONE deltaT
+** DONE netcdf
+* code [12/13]
 ** DONE CPP_EEOPTIONS.h
 ** DONE DIAG_OPTIONS.h
 ** DONE EXF_OPTIONS.h
@@ -35,3 +35,7 @@
 ** DONE run_mitgcm
 ** DONE remote_run
 ** DONE build.sh
+
+* TODO DIAGNOSTICS_SIZE.h
+* TODO github config
+* TODO github ideal weddell

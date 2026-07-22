@@ -16,6 +16,11 @@ def create_experiment(params_file,funcs):
   subprocess.run(['mkdir',f'{params['system']['out_path']}/input'])
   subprocess.run(['mkdir',f'{params['system']['out_path']}/code'])
 
+  for f in funcs:
+    params = f(params)
+
+  params = estimate_deltaT(params)
+
   wt.write_data(params)
   wt.write_eedata(params)
   wt.write_pkg(params)
@@ -24,6 +29,7 @@ def create_experiment(params_file,funcs):
   wt.write_shelfice(params)
   wt.write_exf(params)
   wt.write_rbcs(params)
+  wt.write_mnc(params)
   wt.write_diags(params)
   wt.write_obcs(params)
   wt.write_sizeh(params)
@@ -32,12 +38,10 @@ def create_experiment(params_file,funcs):
   wt.write_build_and_run(params)
   wt.upload_to_cluster(params)
   wt.download_from_cluster(params)
+  wt.write_run_mitgcm(params)
   wt.build_file(params)
 
-  for f in funcs:
-    params = f(params)
 
-  params = estimate_deltaT(params)
 
   return params
 

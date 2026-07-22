@@ -66,9 +66,9 @@ def estimate_deltaT(params):
 
   y = np.linspace(0,Ly,Ny)
 
-  T = np.fromfile(params['system']['out_path']+"/input/"+tempfname, dtype='>f4').reshape((Nr,Ny, Nx))
-  S = np.fromfile(params['system']['out_path']+"/input/"+saltfname, dtype='>f4').reshape((Nr,Ny, Nx))
-  h = np.fromfile(params['system']['out_path']+"/input/"+bathfname, dtype='>f4').reshape((Ny, Nx))
+  T = np.fromfile(params['system']['out_path']+"/input/"+tempfname, dtype='>f8').reshape((Nr,Ny, Nx))
+  S = np.fromfile(params['system']['out_path']+"/input/"+saltfname, dtype='>f8').reshape((Nr,Ny, Nx))
+  h = np.fromfile(params['system']['out_path']+"/input/"+bathfname, dtype='>f8').reshape((Ny, Nx))
 
   zz = params['user']['zz']
   dx = params['user']['Lx']/params['mitgcm']['comp']['Nx']  
@@ -167,6 +167,8 @@ def estimate_deltaT(params):
 
   params['mitgcm']['core']['parm03']['deltaT'] = {"value": deltaT, "type":2} 
   params['mitgcm']['core']['parm03']['endTime'] = {"value": simTimeAct, "type":2} 
+
+  return params
 
 
 def generate_grid(data):
