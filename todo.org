@@ -36,6 +36,7 @@
 ** DONE remote_run
 ** DONE build.sh
 
-* TODO DIAGNOSTICS_SIZE.h
-* TODO github config
-* TODO github ideal weddell
+* DONE DIAGNOSTICS_SIZE.h
+* DONE mnc fix 
+* DONE github config
+* DONE github ideal weddell

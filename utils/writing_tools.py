@@ -79,6 +79,10 @@ def write_mnc(data):
     for paramName in data['mitgcm']['mnc']['parm01'].keys():      
         fcontent += format_param(paramName,data['mitgcm']['mnc']['parm01'][paramName])
 
+    if '/' in data['mitgcm']['mnc']['parm01']['mnc_outdir_str']["value"]:
+        subprocess.run(['mkdir',dirname+"/results/"+data['mitgcm']['mnc']['parm01']['mnc_outdir_str']["value"].split("/")[0]])
+        
+
     ### Write section footer
     fcontent+=' /\n'
     print(dirname+"/input/data.mnc")
@@ -321,6 +325,47 @@ def copy_defaults(params):
   resultslist = './DEFAULTS/results/'
   subprocess.run(['cp', '-R',f"{package_dir}/../DEFAULTS/results/", f'{out_path}/results'])
 
+def write_diagnostics_size(params):
+  output_dir = params['system']['out_path']
+
+  diag_names = list(sorted(list(params['mitgcm']['diag'].keys())))
+  counter=0
+  for k in diag_names:
+      if "freq" in params['mitgcm']['diag'][k].keys():
+          counter+=1
+          if "inst" in params['mitgcm']['diag'][k].keys():
+              counter+=1
+  fcontent = f"""C     Diagnostics Array Dimension 
+C     --------------------------- 
+C     ndiagMax   :: maximum total number of available diagnostics 
+C     numlists   :: maximum number of diagnostics list (in data.diagnostics) 
+C     numperlist :: maximum number of active diagnostics per list (data.diagnostics) 
+C     numLevels  :: maximum number of levels to write    (data.diagnostics) 
+C     numDiags   :: maximum size of the storage array for active 2D/3D diagnostics 
+C     nRegions   :: maximum number of regions (statistics-diagnostics) 
+C     sizRegMsk  :: maximum size of the regional-mask (statistics-diagnostics) 
+C     nStats     :: maximum number of statistics (e.g.: aver,min,max ...) 
+C     diagSt_size:: maximum size of the storage array for statistics-diagnostics 
+C Note : may need to increase "numDiags" when using several 2D/3D diagnostics, 
+C  and "diagSt_size" (statistics-diags) since values here are deliberately small. 
+      INTEGER    ndiagMax 
+      INTEGER    numlists, numperlist, numLevels 
+      INTEGER    numDiags 
+      INTEGER    nRegions, sizRegMsk, nStats 
+      INTEGER    diagSt_size 
+      PARAMETER( ndiagMax = 500 ) 
+      PARAMETER( numlists = {counter}, numperlist = 1, numLevels={params['mitgcm']['comp']['Nr']} ) 
+      PARAMETER( numDiags = {counter}*{params['mitgcm']['comp']['Nr']} ) 
+      PARAMETER( nRegions = 0 , sizRegMsk = 1 , nStats = 4 ) 
+      PARAMETER( diagSt_size = 9*Nr ) 
+CEH3 ;;; Local Variables: *** 
+CEH3 ;;; mode:fortran *** 
+ """
+  with open(output_dir+"/code/DIAGNOSTICS_SIZE.h", "w") as f:
+    f.write(fcontent)
+
+
+
 def write_sizeh(params):
   output_dir = params['system']['out_path']
   fcontent = f"""CBOP  
@@ -400,7 +445,7 @@ def write_run_mitgcm(params):
 #SBATCH -n {node_num}   #total number of mpi tasks requested
 #SBATCH --mem-per-cpu=2GB
 #SBATCH -p serc
-#SBATCH -t 00:36:00 # run time (hh:mm:ss)
+#SBATCH -t 48:00:00 # run time (hh:mm:ss)
 #SBATCH --mail-user={email}
 #SBATCH --mail-type=begin  # email me when the job starts
 #SBATCH --mail-type=end  # email me when the job finishes
@@ -444,7 +489,7 @@ sbatch run_mitgcm > output.txt
 def write_build_and_run(params):
 ### Commands to link input and build folders to results folder
   out_path = params['system']['out_path']
-  fcontent = """
+  fcontent = f"""
   cd ./{out_path}/build/
   sh build.sh
   cd ../{out_path}/results
